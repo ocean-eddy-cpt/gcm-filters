@@ -71,3 +71,18 @@ filterwarnings = ["default"]   # tighten to "error" once the suite is clean
 [tool.coverage.run]
 source = ["gcm_filters"]
 omit = ["gcm_filters/_version.py"]
+
+[tool.ruff]
+extend-exclude = ["gcm_filters/_version.py", "*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4"]
+ignore = ["E501"]     # formatter handles line length; matches old flake8 ignore
+
+[tool.ruff.lint.per-file-ignores]
+"docs/conf.py" = ["E402"]   # temporary: A later PR will remove the sys.path hack
+
+[tool.ruff.lint.isort]
+known-first-party = ["gcm_filters"]
+lines-after-imports = 2
+lines-between-types = 1
