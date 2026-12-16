@@ -23,7 +23,7 @@ and activate the environment::
 
 Before you can efficiently test your code you need to install this package in the now activated environment::
 
-   pip install -e .
+   pip install -e ".[dev]"
 
 For the linting also install `pre-commit <https://pre-commit.com>`_ now::
 
