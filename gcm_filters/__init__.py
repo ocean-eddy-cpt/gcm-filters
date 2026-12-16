@@ -12,4 +12,4 @@ from .filter import Filter, FilterShape
 from .kernels import GridType, required_grid_vars
 
 
-__all__ = ["Filter", "FilterShape", "GridType"]
+__all__ = ["Filter", "FilterShape", "GridType", "required_grid_vars"]
