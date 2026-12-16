@@ -1,4 +1,0 @@
-include *.txt
-include README.md
-
-recursive-include gcm_filters *.py

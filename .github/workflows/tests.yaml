@@ -1,61 +1,83 @@
 name: Tests
+
 on:
   push:
-    branches:
-      - "master"
+    branches: [master]          # <- match your default branch
   pull_request:
-    branches:
-      - "*"
   schedule:
     - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    name: Build (${{ matrix.python-version }} | ${{ matrix.os }})
+  test:
+    name: py${{ matrix.python-version }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu-latest"]
-        python-version: ["3.10", "3.11", "3.12"]
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - { os: macos-latest, python-version: "3.12" }
+          - { os: windows-latest, python-version: "3.12" }
     steps:
       - uses: actions/checkout@v4
-
-      - name: Create conda environment
-        uses: mamba-org/setup-micromamba@v1
+      - uses: actions/setup-python@v5
         with:
-          cache-downloads: true
-          cache-environment: true
-          micromamba-version: 'latest'
-          environment-file: ci/environment.yml
-          create-args: |
-            python=${{ matrix.python-version }}
-          cache-key: micromamba-${{ matrix.python-version }}-${{ runner.os }}
-
-      - name: Conda info
-        run: conda info
-
-      - name: Install gcm-filters
-        shell: micromamba-shell {0}
-        run: |
-           python -V
-           python -m pip install -e . --force-reinstall
-
-      - name: Run Tests
-        shell: bash -l {0}
-        run: |
-           python -V
-           coverage run --rcfile=coverage.toml -m pytest --verbose tests/*
-
-      - name: Get coverage report
-        shell: bash -l {0}
-        run: |
-          coverage report -m
-          coverage xml
-
-      - name: Upload code coverage to Codecov
-        uses: codecov/codecov-action@v4
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: python -m pip install -e ".[test]"
+      - name: Test
+        run: python -m pytest --cov=gcm_filters --cov-config=coverage.toml --cov-report=xml
+      - uses: codecov/codecov-action@v5
         with:
-          file: ./coverage.xml
+          files: ./coverage.xml
           flags: unittests
+          token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
+
+  min-versions:
+    name: minimum dependency versions
+    runs-on: ubuntu-latest
+    env:
+      UV_SYSTEM_PYTHON: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m pip install uv
+      # Resolve runtime deps to their declared lower bounds, then add test deps
+      # without upgrading what's already installed.
+      - run: uv pip install --resolution lowest-direct -e .
+      - run: uv pip install -e ".[test]"
+      - run: python -m pytest
+
+  upstream-dev:
+    name: upstream-dev (allowed to fail)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e ".[test]"
+      - run: |
+          python -m pip install --upgrade --pre \
+            --extra-index-url https://pypi.anaconda.org/scientific-python-nightly-wheels/simple \
+            numpy scipy
+          python -m pip install --upgrade \
+            git+https://github.com/pydata/xarray.git \
+            git+https://github.com/dask/dask.git
+      - run: python -m pytest
