@@ -1,13 +1,73 @@
 [build-system]
-requires = ["setuptools>=42", "wheel", "setuptools_scm[toml]>=3.4"]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
-[tool.isort]
-known_third_party = ["numpy", "pytest", "pytest_lazy_fixtures", "scipy", "setuptools", "xarray", "zarr"]
+[project]
+name = "gcm_filters"
+description = "Diffusion-based Spatial Filtering of Gridded Data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "LGPL-3.0-only"   # check LICENSE.txt: -only or -or-later?
+license-files = ["LICENSE.txt"]
+authors = [{ name = "Ocean Eddy CPT Team", email = "nora.loose@gmail.com" }]
+dynamic = ["version"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy>=1.24",        # placeholder floors: the min-versions job will tell you
+    "scipy>=1.10",
+    "xarray>=2023.1",
+    "matplotlib>=3.6",    # consider making optional if only used for plotting
+]
+
+[project.optional-dependencies]
+dask = ["dask[array]"]
+test = [
+    "pytest>=7",
+    "pytest-cov",
+    "pytest-lazy-fixtures",
+    "zarr",
+    "dask[array]",
+]
+docs = [
+    "numpydoc",
+    "sphinx",
+    "sphinx-book-theme",
+    "sphinx-copybutton",
+    "myst-parser",
+    "myst-nb",
+    "sphinxcontrib-srclinks",
+    "ipython",
+    "dask[array]",
+]
+dev = ["gcm_filters[test,docs]", "pre-commit"]
+
+[project.urls]
+Homepage = "https://github.com/ocean-eddy-cpt/gcm-filters"
+Documentation = "https://gcm-filters.readthedocs.io"
+
+[tool.setuptools.packages.find]
+include = ["gcm_filters*"]
+
+[tool.setuptools_scm]
+version_file = "gcm_filters/_version.py"
 
 [tool.pytest.ini_options]
-minversion = "6.0"
-addopts = "-v"
-testpaths = [
-    "tests",
-]
+minversion = "7.0"
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+testpaths = ["tests"]
+filterwarnings = ["default"]   # tighten to "error" once the suite is clean
+
+[tool.coverage.run]
+source = ["gcm_filters"]
+omit = ["gcm_filters/_version.py"]
