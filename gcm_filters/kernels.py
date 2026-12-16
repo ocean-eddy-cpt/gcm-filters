@@ -1,6 +1,7 @@
 """
 Core smoothing routines that operate on 2D arrays.
 """
+
 import enum
 
 from abc import ABC, abstractmethod
@@ -215,14 +216,13 @@ class RegularLaplacianWithLandMaskAndArea(
     pass
 
 
-ALL_KERNELS[
-    GridType.REGULAR_WITH_LAND_AREA_WEIGHTED
-] = RegularLaplacianWithLandMaskAndArea
+ALL_KERNELS[GridType.REGULAR_WITH_LAND_AREA_WEIGHTED] = (
+    RegularLaplacianWithLandMaskAndArea
+)
 
 
 @dataclass
 class IrregularLaplacianWithLandMask(BaseScalarLaplacian):
-
     """Scalar Laplacian for locally orthogonal grids with land mask.
        It is possible to vary the filter scale over the domain by
        introducing a nondimensional "diffusivity" (attributes kappa_w and kappa_s).
@@ -488,9 +488,9 @@ class TripolarRegularLaplacianTpoint(AreaWeightedMixin, BaseScalarLaplacian):
         return out
 
 
-ALL_KERNELS[
-    GridType.TRIPOLAR_REGULAR_WITH_LAND_AREA_WEIGHTED
-] = TripolarRegularLaplacianTpoint
+ALL_KERNELS[GridType.TRIPOLAR_REGULAR_WITH_LAND_AREA_WEIGHTED] = (
+    TripolarRegularLaplacianTpoint
+)
 
 
 @dataclass

@@ -173,7 +173,10 @@ def test_application_to_dataset():
         data_vars={
             "spatial": (("y", "x"), np.random.normal(size=(100, 100))),
             "temporal": (("time",), np.random.normal(size=(10,))),
-            "spatiotemporal": (("time", "y", "x"), np.random.normal(size=(10, 100, 100))),
+            "spatiotemporal": (
+                ("time", "y", "x"),
+                np.random.normal(size=(10, 100, 100)),
+            ),
         },
         coords={
             "time": np.linspace(0, 1, 10),
@@ -253,7 +256,14 @@ def test_nondimensional_invariance():
 #################### Visosity-based filter tests ########################################
 @pytest.mark.parametrize(
     "filter_args",
-    [{"filter_scale": 5.0, "dx_min": 1.0, "n_steps": 10, "filter_shape": FilterShape.TAPER}],
+    [
+        {
+            "filter_scale": 5.0,
+            "dx_min": 1.0,
+            "n_steps": 10,
+            "filter_shape": FilterShape.TAPER,
+        }
+    ],
 )
 def test_viscosity_filter(
     vector_grid_type_and_input_ds, filter_args, spherical_geometry

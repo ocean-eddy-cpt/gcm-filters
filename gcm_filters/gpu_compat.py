@@ -1,4 +1,5 @@
 """GPU compatibility stuff."""
+
 import numpy as np
 
 
