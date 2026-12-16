@@ -2,16 +2,15 @@
 import enum
 import warnings
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from itertools import chain, zip_longest
-from typing import Iterable, NamedTuple
+from typing import NamedTuple
 
 import numpy as np
 import xarray as xr
 
 from scipy import interpolate
 
-from .gpu_compat import get_array_module
 from .kernels import (
     ALL_KERNELS,
     AreaWeightedMixin,
@@ -179,9 +178,8 @@ def _create_filter_func(
         # the reason for doing this is that Xarray's apply_ufunc machinery works a lot better
         # with regular arguments
         assert len(args) == len(Laplacian.required_grid_args())
-        grid_vars = {k: v for k, v in zip(Laplacian.required_grid_args(), args)}
+        grid_vars = dict(zip(Laplacian.required_grid_args(), args, strict=False))
         laplacian = Laplacian(**grid_vars)
-        np = get_array_module(field)
         field_bar = field.copy()  # Initalize the filtering process
 
         # prepare field for filtering (this multiplies by area for simple fixed factor
@@ -244,9 +242,8 @@ def _create_filter_func_vec(
         # the reason for doing this is that Xarray's apply_ufunc machinery works a lot better
         # with regular arguments
         assert len(args) == len(Laplacian.required_grid_args())
-        grid_vars = {k: v for k, v in zip(Laplacian.required_grid_args(), args)}
+        grid_vars = dict(zip(Laplacian.required_grid_args(), args, strict=False))
         laplacian = Laplacian(**grid_vars)
-        np = get_array_module(ufield)
         ufield_bar = ufield.copy()  # Initalize the filtering process
         vfield_bar = vfield.copy()  # Initalize the filtering process
 
@@ -340,19 +337,19 @@ class Filter:
         if issubclass(self.Laplacian, AreaWeightedMixin):
             if self.dx_min != 1:
                 raise ValueError(
-                    f"Provided Laplacian is for simple fixed factor filtering, "
+                    "Provided Laplacian is for simple fixed factor filtering, "
                     "where transformed field is filtered on a regular grid with dx = dy = 1. "
                     "dx_min must be set to 1."
                 )
 
         # Check if transition_width is <=1
         if self.transition_width <= 1:
-            raise ValueError(f"Transition width must be > 1.")
+            raise ValueError("Transition width must be > 1.")
 
         # Get default number of steps
         if self.ndim > 2:
             if self.n_steps < 3:
-                raise ValueError(f"When ndim > 2, you must set n_steps manually")
+                raise ValueError("When ndim > 2, you must set n_steps manually")
             else:
                 n_steps_default = self.n_steps  # For ndim>2 we don't have a default
         else:
@@ -390,7 +387,7 @@ class Filter:
                 f"Provided `grid_vars` {list(self.grid_vars)} do not match expected "
                 f"{list(self.Laplacian.required_grid_args())}"
             )
-        self.grid_ds = xr.Dataset({name: da for name, da in self.grid_vars.items()})
+        self.grid_ds = xr.Dataset(dict(self.grid_vars.items()))
 
     def plot_shape(self, ax=None):
         """Plot the shape of the target filter and approximation."""

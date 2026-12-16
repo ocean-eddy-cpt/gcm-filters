@@ -3,9 +3,8 @@ Core smoothing routines that operate on 2D arrays.
 """
 import enum
 
-from abc import ABC
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Dict
 
 from .gpu_compat import ArrayType, get_array_module
 
@@ -47,6 +46,7 @@ class BaseScalarLaplacian(ABC):
     def prepare(self, field):
         return field
 
+    @abstractmethod
     def __call__(self, field):
         pass  # pragma: no cover
 
@@ -70,6 +70,7 @@ class BaseVectorLaplacian(ABC):
     def prepare(self, ufield, vfield):
         return (ufield, vfield)
 
+    @abstractmethod
     def __call__(self, ufield, vfield):
         pass  # pragma: no cover
 
@@ -261,14 +262,14 @@ class IrregularLaplacianWithLandMask(BaseScalarLaplacian):
 
         if np.any(self.kappa_w > 1.0):
             raise ValueError(
-                f"There are kappa_w values > 1 and this can cause the filter to blow up."
-                f"Please make sure all kappa_w are <=1."
+                "There are kappa_w values > 1 and this can cause the filter to blow up."
+                "Please make sure all kappa_w are <=1."
             )
 
         if np.any(self.kappa_s > 1.0):
             raise ValueError(
-                f"There are kappa_s values > 1 and this can cause the filter to blow up."
-                f"Please make sure all kappa_s are <=1."
+                "There are kappa_s values > 1 and this can cause the filter to blow up."
+                "Please make sure all kappa_s are <=1."
             )
 
         if not (
@@ -276,8 +277,8 @@ class IrregularLaplacianWithLandMask(BaseScalarLaplacian):
             or np.any(np.isclose(self.kappa_s, 1.0, rtol=0, atol=1e-05))
         ):
             raise ValueError(
-                f"At least one place in the domain must have either kappa_w = 1 or kappa_s = 1. "
-                f"Otherwise the filter's scale will not be equal to filter_scale anywhere in the domain."
+                "At least one place in the domain must have either kappa_w = 1 or kappa_s = 1. "
+                "Otherwise the filter's scale will not be equal to filter_scale anywhere in the domain."
             )
 
         # derive wet mask for western cell edge from wet_mask at T points via
@@ -728,8 +729,6 @@ class BgridVectorLaplacian(BaseVectorLaplacian):
     TAREA: ArrayType
 
     def __post_init__(self):
-        np = get_array_module(self.DXU)
-
         # Derived quantities
         self.UAREA_R = 1 / self.UAREA
         self.TAREA_R = 1 / self.TAREA

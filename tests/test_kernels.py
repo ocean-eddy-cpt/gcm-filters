@@ -6,7 +6,6 @@ import pytest
 from gcm_filters.kernels import (
     ALL_KERNELS,
     AreaWeightedMixin,
-    BaseScalarLaplacian,
     GridType,
     required_grid_vars,
 )
@@ -80,14 +79,14 @@ def test_for_large_kappas(scalar_grid_type_data_and_extra_kwargs):
 
         LaplacianClass = ALL_KERNELS[grid_type]
         with pytest.raises(ValueError, match=r"There are kappa_.*"):
-            laplacian = LaplacianClass(**bad_kwargs)
+            LaplacianClass(**bad_kwargs)
 
         # restore good value in kappa_w and set bad value in kappa_s
         bad_kwargs["kappa_w"][random_yloc, random_xloc] = 1.0
         bad_kwargs["kappa_s"][random_yloc, random_xloc] = 2.0
 
         with pytest.raises(ValueError, match=r"There are kappa_.*"):
-            laplacian = LaplacianClass(**bad_kwargs)
+            LaplacianClass(**bad_kwargs)
 
 
 def test_for_kappas_not_equal_to_one(scalar_grid_type_data_and_extra_kwargs):
@@ -103,7 +102,7 @@ def test_for_kappas_not_equal_to_one(scalar_grid_type_data_and_extra_kwargs):
 
         LaplacianClass = ALL_KERNELS[grid_type]
         with pytest.raises(ValueError, match=r"At least one place*"):
-            laplacian = LaplacianClass(**bad_kwargs)
+            LaplacianClass(**bad_kwargs)
 
 
 @pytest.mark.parametrize("direction", ["X", "Y"])
@@ -190,14 +189,13 @@ def test_for_antarctica(tripolar_grid_type_data_and_extra_kwargs):
     """This test checks that we get an error if southernmost row of wet_mask has entry not equal to zero."""
     grid_type, _, extra_kwargs = tripolar_grid_type_data_and_extra_kwargs
 
-    nx = np.shape(extra_kwargs["wet_mask"])[1]
     random_loc = 10
     bad_kwargs = copy.deepcopy(extra_kwargs)
     bad_kwargs["wet_mask"][0, random_loc] = 1
 
     LaplacianClass = ALL_KERNELS[grid_type]
     with pytest.raises(AssertionError, match=r"Wet mask requires .*"):
-        laplacian = LaplacianClass(**bad_kwargs)
+        LaplacianClass(**bad_kwargs)
 
 
 def test_folding_of_northern_gridedge_data(tripolar_grid_type_data_and_extra_kwargs):
@@ -213,12 +211,12 @@ def test_folding_of_northern_gridedge_data(tripolar_grid_type_data_and_extra_kwa
         # in left half of row that does not get mirrored onto right half of row
         bad_kwargs["dxn"][-1, xloc] = 10
         with pytest.raises(AssertionError, match=r"Northernmost row of dxn .*"):
-            laplacian = LaplacianClass(**bad_kwargs)
+            LaplacianClass(**bad_kwargs)
         # restore dxn, and repeat test for dyn
         bad_kwargs["dxn"][-1, xloc] = 1
         bad_kwargs["dyn"][-1, xloc] = 10
         with pytest.raises(AssertionError, match=r"Northernmost row of dyn .*"):
-            laplacian = LaplacianClass(**bad_kwargs)
+            LaplacianClass(**bad_kwargs)
 
 
 def test_tripolar_exchanges(tripolar_grid_type_data_and_extra_kwargs):

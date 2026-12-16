@@ -1,7 +1,5 @@
 import copy
 
-from typing import Tuple
-
 import numpy as np
 import pytest
 import xarray as xr
@@ -24,14 +22,14 @@ def _check_equal_filter_spec(spec1, spec2):
     "filter_args, expected_filter_spec",
     [
         (
-            dict(
-                filter_scale=10.0,
-                dx_min=1.0,
-                filter_shape=FilterShape.GAUSSIAN,
-                transition_width=np.pi,
-                ndim=2,
-                grid_vars={},
-            ),
+            {
+                "filter_scale": 10.0,
+                "dx_min": 1.0,
+                "filter_shape": FilterShape.GAUSSIAN,
+                "transition_width": np.pi,
+                "ndim": 2,
+                "grid_vars": {},
+            },
             FilterSpec(
                 n_steps=11,
                 s_max=8.0,
@@ -53,14 +51,14 @@ def _check_equal_filter_spec(spec1, spec2):
             ),
         ),
         (
-            dict(
-                filter_scale=2.0,
-                dx_min=1.0,
-                filter_shape=FilterShape.TAPER,
-                transition_width=np.pi,
-                ndim=1,
-                grid_vars={},
-            ),
+            {
+                "filter_scale": 2.0,
+                "dx_min": 1.0,
+                "filter_shape": FilterShape.TAPER,
+                "transition_width": np.pi,
+                "ndim": 1,
+                "grid_vars": {},
+            },
             FilterSpec(
                 n_steps=6,
                 s_max=4.0,
@@ -103,12 +101,12 @@ area_weighted_regular_grids = [
 @pytest.mark.parametrize(
     "filter_args",
     [
-        dict(
-            filter_scale=3.0,
-            dx_min=1.0,
-            n_steps=0,
-            filter_shape=FilterShape.GAUSSIAN,
-        )
+        {
+            "filter_scale": 3.0,
+            "dx_min": 1.0,
+            "n_steps": 0,
+            "filter_shape": FilterShape.GAUSSIAN,
+        }
     ],
 )
 def test_diffusion_filter(grid_type_and_input_ds, filter_args):
@@ -172,16 +170,16 @@ def test_diffusion_filter(grid_type_and_input_ds, filter_args):
 def test_application_to_dataset():
     # Create a dataset with both spatial and temporal variables
     dataset = xr.Dataset(
-        data_vars=dict(
-            spatial=(("y", "x"), np.random.normal(size=(100, 100))),
-            temporal=(("time",), np.random.normal(size=(10,))),
-            spatiotemporal=(("time", "y", "x"), np.random.normal(size=(10, 100, 100))),
-        ),
-        coords=dict(
-            time=np.linspace(0, 1, 10),
-            x=np.linspace(0, 1e6, 100),
-            y=np.linspace(0, 1e6, 100),
-        ),
+        data_vars={
+            "spatial": (("y", "x"), np.random.normal(size=(100, 100))),
+            "temporal": (("time",), np.random.normal(size=(10,))),
+            "spatiotemporal": (("time", "y", "x"), np.random.normal(size=(10, 100, 100))),
+        },
+        coords={
+            "time": np.linspace(0, 1, 10),
+            "x": np.linspace(0, 1e6, 100),
+            "y": np.linspace(0, 1e6, 100),
+        },
     )
 
     # Filter it using a Gaussian filter
@@ -221,13 +219,13 @@ def test_application_to_dataset():
 def test_nondimensional_invariance():
     # Create a dataset with spatial variables, as above
     dataset = xr.Dataset(
-        data_vars=dict(
-            spatial=(("y", "x"), np.random.normal(size=(100, 100))),
-        ),
-        coords=dict(
-            x=np.linspace(0, 1e6, 100),
-            y=np.linspace(0, 1e6, 100),
-        ),
+        data_vars={
+            "spatial": (("y", "x"), np.random.normal(size=(100, 100))),
+        },
+        coords={
+            "x": np.linspace(0, 1e6, 100),
+            "y": np.linspace(0, 1e6, 100),
+        },
     )
 
     # Filter it using a nondimensional filter, dx_min = 1
@@ -255,7 +253,7 @@ def test_nondimensional_invariance():
 #################### Visosity-based filter tests ########################################
 @pytest.mark.parametrize(
     "filter_args",
-    [dict(filter_scale=5.0, dx_min=1.0, n_steps=10, filter_shape=FilterShape.TAPER)],
+    [{"filter_scale": 5.0, "dx_min": 1.0, "n_steps": 10, "filter_shape": FilterShape.TAPER}],
 )
 def test_viscosity_filter(
     vector_grid_type_and_input_ds, filter_args, spherical_geometry

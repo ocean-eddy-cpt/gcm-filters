@@ -1,4 +1,3 @@
-from typing import Tuple
 
 import numpy as np
 import pytest
@@ -6,7 +5,7 @@ import xarray as xr
 
 from numpy.random import PCG64, Generator
 
-from gcm_filters.kernels import ALL_KERNELS, GridType
+from gcm_filters.kernels import GridType
 
 
 _grid_kwargs = {
@@ -76,12 +75,12 @@ tripolar_grids = [
 vector_grids = [GridType.VECTOR_C_GRID, GridType.VECTOR_B_GRID]
 
 
-def _make_random_data(shape: Tuple[int, int], seed: int) -> np.ndarray:
+def _make_random_data(shape: tuple[int, int], seed: int) -> np.ndarray:
     rng = Generator(PCG64(seed))
     return rng.random(shape)
 
 
-def _make_mask_data(shape: Tuple[int, int]) -> np.ndarray:
+def _make_mask_data(shape: tuple[int, int]) -> np.ndarray:
     mask_data = np.ones(shape)
     ny, nx = shape
     mask_data[0, :] = 0  #  Antarctica; required for some kernels
@@ -89,7 +88,7 @@ def _make_mask_data(shape: Tuple[int, int]) -> np.ndarray:
     return mask_data
 
 
-def _make_irregular_grid_data(shape: Tuple[int, int], seed: int) -> np.ndarray:
+def _make_irregular_grid_data(shape: tuple[int, int], seed: int) -> np.ndarray:
     rng = Generator(PCG64(seed))
     # avoid large-amplitude variation, ensure positive values, mean of 1
     grid_data = 0.9 + 0.2 * rng.random(shape)
@@ -97,7 +96,7 @@ def _make_irregular_grid_data(shape: Tuple[int, int], seed: int) -> np.ndarray:
     return grid_data
 
 
-def _make_irregular_tripole_grid_data(shape: Tuple[int, int], seed: int) -> np.ndarray:
+def _make_irregular_tripole_grid_data(shape: tuple[int, int], seed: int) -> np.ndarray:
     rng = Generator(PCG64(seed))
     # avoid large-amplitude variation, ensure positive values, mean of 1
     grid_data = 0.9 + 0.2 * rng.random(shape)

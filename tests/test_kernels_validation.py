@@ -2,7 +2,6 @@ import os
 
 import numpy as np
 import pytest
-import xarray as xr
 import zarr
 
 from pytest_lazy_fixtures import lf

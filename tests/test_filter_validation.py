@@ -2,7 +2,6 @@ import os
 
 import numpy as np
 import pytest
-import xarray as xr
 import zarr
 
 from pytest_lazy_fixtures import lf
@@ -50,12 +49,12 @@ def _get_results(grid_data_and_input_ds, filter_args):
 @pytest.mark.parametrize(
     "filter_args",
     [
-        dict(
-            filter_scale=8.0,
-            dx_min=1.0,
-            n_steps=0,
-            filter_shape=FilterShape.GAUSSIAN,
-        )
+        {
+            "filter_scale": 8.0,
+            "dx_min": 1.0,
+            "n_steps": 0,
+            "filter_shape": FilterShape.GAUSSIAN,
+        }
     ],
 )
 # this test will not be run by default
@@ -75,12 +74,12 @@ def test_save_results(grid_data_and_input_ds, filter_args):
 @pytest.mark.parametrize(
     "filter_args",
     [
-        dict(
-            filter_scale=8.0,
-            dx_min=1.0,
-            n_steps=0,
-            filter_shape=FilterShape.GAUSSIAN,
-        )
+        {
+            "filter_scale": 8.0,
+            "dx_min": 1.0,
+            "n_steps": 0,
+            "filter_shape": FilterShape.GAUSSIAN,
+        }
     ],
 )
 @pytest.mark.parametrize("grid_data_and_input_ds", all_grids_data_and_input_ds)
