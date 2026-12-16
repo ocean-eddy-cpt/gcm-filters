@@ -1,22 +1,22 @@
 codecov:
-   require_ci_to_pass: no
-   max_report_age: off
+  require_ci_to_pass: false
+  max_report_age: false
 
- comment: false
+comment: false
 
- coverage:
-   precision: 2
-   round: down
-   status:
-     project:
-       default:
-         target: 95
-         informational: true
-     patch: off
-     changes: off
+coverage:
+  precision: 2
+  round: down
+  status:
+    project:
+      default:
+        target: 95%
+        informational: true
+    patch: false
+    changes: false
 
- ignore:
-   - "setup.py"
-   - "tests"
-   - "**/__init__.py"
-   - "**/_version.py"
+ignore:
+  - "setup.py"
+  - "tests"
+  - "**/__init__.py"
+  - "**/_version.py"
