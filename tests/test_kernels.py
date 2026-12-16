@@ -297,3 +297,24 @@ def test_dimensionality_vector(vector_grid_type_data_and_extra_kwargs):
         GridType.VECTOR_C_GRID: False,
     }
     assert switch.get(grid_type, "Invalid input") != LaplacianClass.is_dimensional
+
+
+@pytest.mark.parametrize("grid_type", [GridType.MOM5T, GridType.MOM5U])
+def test_mom5_laplacian_uses_dx_along_x(grid_type):
+    """This test checks that the MOM5 Laplacians use dx along the last (x) axis
+    and dy along the second-to-last (y) axis on a grid with dx != dy."""
+    ny, nx = 32, 64
+    dx, dy = 1.0, 2.0
+    ones = np.ones((ny, nx))
+    area = "area_t" if grid_type == GridType.MOM5T else "area_u"
+    laplacian = ALL_KERNELS[grid_type](
+        wet_mask=ones,
+        dxt=dx * ones,
+        dyt=dy * ones,
+        dxu=dx * ones,
+        dyu=dy * ones,
+        **{area: dx * dy * ones},
+    )
+    y, x = np.meshgrid(np.arange(ny) * dy, np.arange(nx) * dx, indexing="ij")
+    np.testing.assert_allclose(laplacian(x**2)[ny // 2, nx // 2], 2.0)
+    np.testing.assert_allclose(laplacian(y**2)[ny // 2, nx // 2], 2.0)
