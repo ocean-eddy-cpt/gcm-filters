@@ -1,13 +1,14 @@
 *.egg-info
 .coverage
+.coverage.*
 .ipynb_checkpoints/
 .mypy_cache/
 .pytest_cache/
+.ruff_cache/
 .vscode/
 build/
 dist/
-docs/source/tutorial.ipynb
-ioos_pkg_skeleton/_version.py
+htmlcov/
 
 coverage.xml
 gcm_filters/_version.py
