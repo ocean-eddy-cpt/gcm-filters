@@ -1,33 +1,24 @@
+ci:
+  autofix_prs: true
+  autoupdate_schedule: monthly
+  autoupdate_commit_msg: "pre-commit: autoupdate hook versions"
+
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^tests/(test_data_filter|test_data_kernels)
+      - id: end-of-file-fixer
+      - id: check-ast
+      - id: check-yaml
+      - id: check-toml
+      - id: debug-statements
+      - id: check-docstring-first
 
-- repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v3.4.0
-  hooks:
-    - id: trailing-whitespace
-      exclude: tests/data
-    - id: check-ast
-    - id: debug-statements
-    - id: end-of-file-fixer
-      exclude: tests/test_data
-    - id: check-docstring-first
-    - id: requirements-txt-fixer
-    - id: file-contents-sorter
-      files: requirements-dev.txt
-
-- repo: https://github.com/pre-commit/mirrors-isort
-  rev: v5.8.0
-  hooks:
-  - id: isort
-    additional_dependencies: [toml]
-    args: [--project=gcm_filters, --multi-line=3, --lines-after-imports=2, --lines-between-types=1, --trailing-comma, --force-grid-wrap=0, --use-parentheses, --line-width=88]
-
-- repo: https://github.com/asottile/seed-isort-config
-  rev: v2.2.0
-  hooks:
-    - id: seed-isort-config
-
-- repo: https://github.com/psf/black
-  rev: 22.1.0
-  hooks:
-    - id: black
-      additional_dependencies: ['click==8.0.4']
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check   # older releases call this `ruff`; autoupdate gets you a rev where either works
+        args: [--fix]
+      - id: ruff-format
