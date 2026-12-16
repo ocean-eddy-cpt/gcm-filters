@@ -1,4 +1,5 @@
 """Main Filter class."""
+
 import enum
 import warnings
 
