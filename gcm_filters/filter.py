@@ -392,7 +392,13 @@ class Filter:
 
     def plot_shape(self, ax=None):
         """Plot the shape of the target filter and approximation."""
-        import matplotlib.pyplot as plt
+        try:
+            import matplotlib.pyplot as plt
+        except ImportError as err:
+            raise ImportError(
+                "Filter.plot_shape requires matplotlib. "
+                "Install it with `pip install gcm_filters[plot]` or `conda install matplotlib`."
+            ) from err
 
         # Plot the target filter and the approximate filter
         s_max = self.filter_spec.s_max
