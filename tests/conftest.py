@@ -13,6 +13,17 @@ os.environ.setdefault(
     "MPLBACKEND", "Agg"
 )  # headless: tests must not need Tk or a display
 
+
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return
+    plt.close("all")
+
+
 _grid_kwargs = {
     GridType.REGULAR: [],
     GridType.REGULAR_AREA_WEIGHTED: ["area"],
