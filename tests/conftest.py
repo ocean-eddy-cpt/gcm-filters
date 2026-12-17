@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pytest
 import xarray as xr
@@ -6,6 +8,10 @@ from numpy.random import PCG64, Generator
 
 from gcm_filters.kernels import GridType
 
+
+os.environ.setdefault(
+    "MPLBACKEND", "Agg"
+)  # headless: tests must not need Tk or a display
 
 _grid_kwargs = {
     GridType.REGULAR: [],
