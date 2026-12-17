@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pytest
 import xarray as xr
@@ -5,6 +7,21 @@ import xarray as xr
 from numpy.random import PCG64, Generator
 
 from gcm_filters.kernels import GridType
+
+
+os.environ.setdefault(
+    "MPLBACKEND", "Agg"
+)  # headless: tests must not need Tk or a display
+
+
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return
+    plt.close("all")
 
 
 _grid_kwargs = {

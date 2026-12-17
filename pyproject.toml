@@ -26,10 +26,10 @@ dependencies = [
     "numpy>=1.24",        # placeholder floors: the min-versions job will tell you
     "scipy>=1.10",
     "xarray>=2023.1",
-    "matplotlib>=3.6",    # consider making optional if only used for plotting
 ]
 
 [project.optional-dependencies]
+plot = ["matplotlib>=3.6"]
 dask = ["dask[array]"]
 test = [
     "pytest>=7",
@@ -37,6 +37,7 @@ test = [
     "pytest-lazy-fixtures",
     "zarr",
     "dask[array]",
+    "matplotlib>=3.6",
 ]
 docs = [
     "numpydoc",
@@ -48,6 +49,7 @@ docs = [
     "sphinxcontrib-srclinks",
     "ipython",
     "dask[array]",
+    "matplotlib>=3.6",
 ]
 dev = ["gcm_filters[test,docs]", "pre-commit"]
 
