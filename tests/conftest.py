@@ -240,17 +240,17 @@ def vector_grid_type_data_and_extra_kwargs(request, spherical_geometry):
 
     # dx varies spatially
     for name in _vector_grid_kwargs[grid_type]:
-        if name in ["dxCu", "dxT", "HUS", "HTE"]:
+        if name in ["dxCu", "dxT", "HUS"]:
             extra_kwargs[name] = R * np.cos(geolatCu / 360 * 2 * np.pi)
             # compute dy for later
             # dy is set constant, equal to dx at the equator
             dy = np.max(extra_kwargs[name]) * np.ones((ny, nx))
-        if name in ["dxCv", "dxBu", "DXU", "HUW", "HTN"]:
+        if name in ["dxCv", "dxBu", "DXU", "HTN"]:
             extra_kwargs[name] = R * np.cos(geolatCv / 360 * 2 * np.pi)
 
     # dy
     for name in _vector_grid_kwargs[grid_type]:
-        if name in ["dyCu", "dyCv", "dyBu", "dyT", "DYU"]:
+        if name in ["dyCu", "dyCv", "dyBu", "dyT", "DYU", "HUW", "HTE"]:
             extra_kwargs[name] = dy
 
     # compute grid cell areas
@@ -262,9 +262,9 @@ def vector_grid_type_data_and_extra_kwargs(request, spherical_geometry):
         elif name == "UAREA":
             extra_kwargs[name] = extra_kwargs["DXU"] * extra_kwargs["DYU"]
         elif name == "TAREA":
-            # on a spherical grid, HTE is the same as x-spacing centered at tracer point
-            # on a spherical grid, DYU is the same as y-spacing centered at tracer point
-            extra_kwargs[name] = extra_kwargs["HTE"] * extra_kwargs["DYU"]
+            # on a spherical grid, HUS is the same as x-spacing centered at tracer point
+            # on a spherical grid, HTE is the same as y-spacing centered at tracer point
+            extra_kwargs[name] = extra_kwargs["HUS"] * extra_kwargs["HTE"]
 
     # set isotropic and anisotropic kappas
     for name in _vector_grid_kwargs[grid_type]:
