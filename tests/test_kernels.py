@@ -316,3 +316,48 @@ def test_mom5_laplacian_uses_dx_along_x(grid_type):
     y, x = np.meshgrid(np.arange(ny) * dy, np.arange(nx) * dx, indexing="ij")
     np.testing.assert_allclose(laplacian(x**2)[ny // 2, nx // 2], 2.0)
     np.testing.assert_allclose(laplacian(y**2)[ny // 2, nx // 2], 2.0)
+
+
+@pytest.mark.parametrize("direction", ["x", "y"])
+def test_bgrid_laplacian_on_stretched_grid(direction):
+    """This test checks that the B-grid vector Laplacian gives (2, 0) for (s**2, 0)
+    and (0, 2) for (0, s**2) on a flat grid whose spacing varies along s = x or s = y."""
+    n = 32
+    ones = np.ones((n, n))
+    hte = 1.0 + 0.05 * np.arange(n)
+    huw = 0.5 * (hte + np.roll(hte, -1))
+    s2 = np.cumsum(hte)[:, None] ** 2 * ones
+    hte = hte[:, None] * ones
+    huw = huw[:, None] * ones
+    grid_vars = {
+        "DXU": ones,
+        "DYU": huw,
+        "HUS": ones,
+        "HUW": huw,
+        "HTE": hte,
+        "HTN": ones,
+        "UAREA": huw,
+        "TAREA": hte,
+    }
+    if direction == "x":
+        swap = {
+            "DXU": "DYU",
+            "DYU": "DXU",
+            "HUS": "HUW",
+            "HUW": "HUS",
+            "HTE": "HTN",
+            "HTN": "HTE",
+        }
+        grid_vars = {swap.get(name, name): value.T for name, value in grid_vars.items()}
+        s2 = s2.T
+    laplacian = ALL_KERNELS[GridType.VECTOR_B_GRID](**grid_vars)
+    interior = (slice(2, -2), slice(2, -2))
+    zero = np.zeros_like(s2)
+
+    res_u, res_v = laplacian(s2, zero)
+    np.testing.assert_allclose(res_u[interior], 2.0)
+    np.testing.assert_allclose(res_v[interior], 0.0, atol=1e-12)
+
+    res_u, res_v = laplacian(zero, s2)
+    np.testing.assert_allclose(res_u[interior], 0.0, atol=1e-12)
+    np.testing.assert_allclose(res_v[interior], 2.0)
